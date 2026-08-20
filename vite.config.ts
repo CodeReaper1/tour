@@ -1,15 +1,54 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
-//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
-//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
-// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { defineConfig } from "vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
-export default defineConfig({
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
+export default defineConfig(async ({ command }) => ({
+  css: { transformer: "lightningcss" },
+
+  resolve: {
+    // Vite 8 resolves tsconfig `paths` (the `@/*` alias) natively.
+    tsconfigPaths: true,
+    // A second copy of React or the query client breaks hooks and cache identity
+    // across the client/SSR graphs.
+    dedupe: [
+      "react",
+      "react-dom",
+      "react/jsx-runtime",
+      "react/jsx-dev-runtime",
+      "@tanstack/react-query",
+      "@tanstack/query-core",
+    ],
   },
-});
+
+  optimizeDeps: {
+    include: [
+      "react",
+      "react-dom",
+      "react-dom/client",
+      "react/jsx-runtime",
+      "react/jsx-dev-runtime",
+    ],
+  },
+
+  server: { host: "::", port: 8080 },
+
+  plugins: [
+    tailwindcss(),
+    tanstackStart({
+      // Route SSR through src/server.ts, our error-normalising wrapper.
+      server: { entry: "server" },
+      // Keep server-only modules out of the client bundle.
+      importProtection: {
+        behavior: "error",
+        client: { files: ["**/server/**"], specifiers: ["server-only"] },
+      },
+    }),
+    // Nitro packages the SSR output for deploy. Imported lazily and only for
+    // builds — loading it in dev pulls a heavy tree that isn't needed to serve.
+    ...(command === "build"
+      ? [(await import("nitro/vite")).nitro({ preset: "cloudflare-module" })]
+      : []),
+    viteReact(),
+  ],
+}));

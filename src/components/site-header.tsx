@@ -25,24 +25,21 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-6xl items-center gap-6 px-4">
+      <div className="mx-auto flex h-20 max-w-7xl items-center gap-8 px-4">
         <Link
           to="/"
-          className="font-display text-3xl tracking-tight text-foreground sm:text-4xl"
+          className="shrink-0 font-display text-2xl tracking-tight text-foreground sm:text-3xl"
         >
           Venture Tours
         </Link>
 
-        <nav
-          className="ml-6 hidden items-center gap-8 lg:flex"
-          aria-label="Основна навигация"
-        >
+        <nav className="ml-8 hidden items-center gap-8 xl:flex" aria-label="Основна навигация">
           {nav.map((item) => (
             <Link
               key={item.to}
               to={item.to}
               activeOptions={{ exact: item.to === "/" }}
-              className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
+              className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground [&.active]:text-foreground"
             >
               {item.label}
             </Link>
@@ -79,7 +76,7 @@ export function SiteHeader() {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="xl:hidden"
             aria-label={open ? "Затвори менюто" : "Отвори менюто"}
             onClick={() => setOpen((v) => !v)}
           >
@@ -89,7 +86,7 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-border bg-background px-4 py-3 lg:hidden">
+        <div className="border-t border-border bg-background px-4 py-3 xl:hidden">
           <nav className="flex flex-col" aria-label="Мобилна навигация">
             {nav.map((item) => (
               <Link

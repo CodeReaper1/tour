@@ -902,23 +902,29 @@ Sidebar:
 
 Сайтът трябва да изглежда като **реален български туристически бизнес**, а не като английски сайт, който е автоматично преведен на български.
 
-This project was built with [Lovable](https://lovable.dev).
+## Разработка
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/4a00b7b3-5427-4def-9ab5-1266990fd8e1).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Изисква Node.js. Проектът използва Bun за управление на пакетите
+(`bun.lock`); npm също работи.
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install     # или: npm install
+bun run dev     # или: npm run dev
 ```
+
+Дев сървърът тръгва на http://localhost:8080.
+
+| Команда | Действие |
+| --- | --- |
+| `dev` | Дев сървър с HMR |
+| `build` | Продукционен билд (Nitro → cloudflare-module) |
+| `preview` | Преглед на билда |
+| `lint` | ESLint |
+| `format` | Prettier |
+
+Стек: TanStack Start (React 19, SSR) · Vite 8 · Tailwind v4 · shadcn/ui.
+Маршрутите се генерират от файловете в `src/routes/` — виж
+`src/routes/README.md`.
+
+> **Бележка:** Това е демонстрационна версия. Данните са статични, а
+> административният панел на `/admin` няма автентикация.
