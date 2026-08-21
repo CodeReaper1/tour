@@ -46,8 +46,12 @@ export default defineConfig(async ({ command }) => ({
     }),
     // Nitro packages the SSR output for deploy. Imported lazily and only for
     // builds — loading it in dev pulls a heavy tree that isn't needed to serve.
+    // `defaultPreset`, not `preset`: nitro auto-detects the host it is building
+    // on (Vercel, Netlify, …) and only falls back to Cloudflare when it finds
+    // nothing. A hard `preset` would emit a Cloudflare worker on every host and
+    // fail the deploy everywhere else.
     ...(command === "build"
-      ? [(await import("nitro/vite")).nitro({ preset: "cloudflare-module" })]
+      ? [(await import("nitro/vite")).nitro({ defaultPreset: "cloudflare-module" })]
       : []),
     viteReact(),
   ],
